@@ -28,7 +28,7 @@ Ces valeurs existent dans le pbf mais n'ont pas de sous-type dans `layers.landus
 
 | landuse | features |
 | :--- | ---: |
-| `residential` | 2467 |
+| `residential` | 2469 |
 | `commercial` | 468 |
 | `construction` | 331 |
 | `industrial` | 315 |
@@ -53,7 +53,7 @@ Ces valeurs existent dans le pbf mais n'ont pas de sous-type dans `layers.landus
 
 | landuse | features | couche |
 | :--- | ---: | :--- |
-| `grass` | 9769 | green (green.json) |
+| `grass` | 9779 | green (green.json) |
 | `forest` | 883 | green (green.json, via natural=wood + landuse=forest) |
 | `flowerbed` | 591 | green (green.json) |
 | `meadow` | 499 | green (green.json) |
