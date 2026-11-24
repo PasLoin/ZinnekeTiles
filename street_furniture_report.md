@@ -5,7 +5,7 @@ Comparaison entre les tags `amenity=*` / `barrier=*` / `highway=street_lamp` / `
 - ✓ rendus : 38
 - ⚠ manquants (présents mais sans style) : 11
 - · sans donnée dans le pbf Bxl : 4
-- `entrance=*` (toutes valeurs confondues) : 12656 features — rendu (rendu uniforme par clé, pas par valeur)
+- `entrance=*` (toutes valeurs confondues) : 12659 features — rendu (rendu uniforme par clé, pas par valeur)
 
 ## ⚠ Présents dans Bxl mais non rendus
 
@@ -36,7 +36,7 @@ Ces valeurs existent dans le pbf mais n'ont pas de sous-type dans `layers.street
 | `barrier` | `fence` | 4662 |
 | `barrier` | `gate` | 3532 |
 | `amenity` | `vending_machine` | 1814 |
-| `tourism` | `artwork` | 1213 |
+| `tourism` | `artwork` | 1211 |
 | `amenity` | `recycling` | 948 |
 | `barrier` | `lift_gate` | 847 |
 | `amenity` | `charging_station` | 772 |
