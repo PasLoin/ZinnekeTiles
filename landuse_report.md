@@ -54,7 +54,7 @@ Ces valeurs existent dans le pbf mais n'ont pas de sous-type dans `layers.landus
 | landuse | features | couche |
 | :--- | ---: | :--- |
 | `grass` | 9781 | green (green.json) |
-| `forest` | 883 | green (green.json, via natural=wood + landuse=forest) |
+| `forest` | 882 | green (green.json, via natural=wood + landuse=forest) |
 | `flowerbed` | 591 | green (green.json) |
 | `meadow` | 499 | green (green.json) |
 | `basin` | 2 | water (water.json) |
