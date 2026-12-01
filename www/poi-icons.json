@@ -3710,6 +3710,12 @@
     null,
     null
   ],
+  "railway_station": [
+    null,
+    null,
+    null,
+    null
+  ],
   "recycling": [
     null,
     null,
@@ -3945,6 +3951,12 @@
     "shop"
   ],
   "shrubbery": [
+    null,
+    null,
+    null,
+    null
+  ],
+  "sign": [
     null,
     null,
     null,
