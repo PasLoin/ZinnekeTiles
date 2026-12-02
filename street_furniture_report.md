@@ -13,7 +13,7 @@ Ces valeurs existent dans le pbf mais n'ont pas de sous-type dans `layers.street
 
 | tag | valeur | features |
 | :--- | :--- | ---: |
-| `amenity` | `bicycle_parking` | 7672 |
+| `amenity` | `bicycle_parking` | 7673 |
 | `amenity` | `shelter` | 3680 |
 | `barrier` | `block` | 297 |
 | `barrier` | `swing_gate` | 66 |
@@ -32,10 +32,10 @@ Ces valeurs existent dans le pbf mais n'ont pas de sous-type dans `layers.street
 | `highway` | `street_lamp` | 10247 |
 | `amenity` | `bench` | 7823 |
 | `barrier` | `bollard` | 7352 |
-| `amenity` | `waste_basket` | 6863 |
+| `amenity` | `waste_basket` | 6864 |
 | `barrier` | `fence` | 4664 |
 | `barrier` | `gate` | 3533 |
-| `amenity` | `vending_machine` | 1817 |
+| `amenity` | `vending_machine` | 1823 |
 | `tourism` | `artwork` | 1211 |
 | `amenity` | `recycling` | 947 |
 | `barrier` | `lift_gate` | 847 |
@@ -85,7 +85,7 @@ Configurés et/ou listés comme candidats (wiki OSM), mais absents de l'extrait 
 
 | vending | features |
 | :--- | ---: |
-| `parking_tickets` | 1453 |
+| `parking_tickets` | 1459 |
 | `public_transport_tickets` | 232 |
 | `excrement_bags` | 63 |
 | `newspapers` | 18 |
