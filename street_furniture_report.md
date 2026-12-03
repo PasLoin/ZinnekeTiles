@@ -5,7 +5,7 @@ Comparaison entre les tags `amenity=*` / `barrier=*` / `highway=street_lamp` / `
 - ✓ rendus : 38
 - ⚠ manquants (présents mais sans style) : 11
 - · sans donnée dans le pbf Bxl : 4
-- `entrance=*` (toutes valeurs confondues) : 12668 features — rendu (rendu uniforme par clé, pas par valeur)
+- `entrance=*` (toutes valeurs confondues) : 12667 features — rendu (rendu uniforme par clé, pas par valeur)
 
 ## ⚠ Présents dans Bxl mais non rendus
 
@@ -30,13 +30,13 @@ Ces valeurs existent dans le pbf mais n'ont pas de sous-type dans `layers.street
 | tag | valeur | features |
 | :--- | :--- | ---: |
 | `highway` | `street_lamp` | 10247 |
-| `amenity` | `bench` | 7823 |
+| `amenity` | `bench` | 7814 |
 | `barrier` | `bollard` | 7352 |
-| `amenity` | `waste_basket` | 6864 |
-| `barrier` | `fence` | 4664 |
+| `amenity` | `waste_basket` | 6860 |
+| `barrier` | `fence` | 4665 |
 | `barrier` | `gate` | 3533 |
-| `amenity` | `vending_machine` | 1823 |
-| `tourism` | `artwork` | 1211 |
+| `amenity` | `vending_machine` | 1827 |
+| `tourism` | `artwork` | 1212 |
 | `amenity` | `recycling` | 947 |
 | `barrier` | `lift_gate` | 847 |
 | `amenity` | `charging_station` | 772 |
@@ -47,8 +47,8 @@ Ces valeurs existent dans le pbf mais n'ont pas de sous-type dans `layers.street
 | `amenity` | `bicycle_rental` | 367 |
 | `emergency` | `defibrillator` | 275 |
 | `amenity` | `car_sharing` | 217 |
-| `amenity` | `toilets` | 215 |
-| `amenity` | `taxi` | 193 |
+| `amenity` | `toilets` | 213 |
+| `amenity` | `taxi` | 194 |
 | `amenity` | `drinking_water` | 182 |
 | `barrier` | `cycle_barrier` | 132 |
 | `amenity` | `bicycle_repair_station` | 131 |
@@ -85,7 +85,7 @@ Configurés et/ou listés comme candidats (wiki OSM), mais absents de l'extrait 
 
 | vending | features |
 | :--- | ---: |
-| `parking_tickets` | 1459 |
+| `parking_tickets` | 1463 |
 | `public_transport_tickets` | 232 |
 | `excrement_bags` | 63 |
 | `newspapers` | 18 |
