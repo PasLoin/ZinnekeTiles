@@ -37,7 +37,7 @@ Ces valeurs existent dans le pbf mais n'ont pas de sous-type dans `layers.landus
 | `railway` | 197 |
 | `village_green` | 136 |
 | `garages` | 124 |
-| `brownfield` | 117 |
+| `brownfield` | 115 |
 | `retail` | 100 |
 | `cemetery` | 64 |
 | `recreation_ground` | 64 |
