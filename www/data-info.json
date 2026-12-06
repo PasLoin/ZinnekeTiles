@@ -1,8 +1,8 @@
 {
   "source": "brussels_capital_region-latest.osm.pbf",
-  "timestamp": "2026-12-05T00:31:51Z",
-  "replication_timestamp": "2026-12-05T08:11:06Z",
+  "timestamp": "2026-12-06T06:45:01Z",
+  "replication_timestamp": "2026-12-06T07:55:47Z",
   "replication_sequence": null,
-  "sha256": "ac8cd72d1225",
-  "generated_at": "2026-12-05T21:25:21Z"
+  "sha256": "0e718294ce78",
+  "generated_at": "2026-12-06T21:26:57Z"
 }
