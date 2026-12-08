@@ -5,7 +5,7 @@ Comparaison entre les tags `amenity=*` / `barrier=*` / `highway=street_lamp` / `
 - ✓ rendus : 38
 - ⚠ manquants (présents mais sans style) : 11
 - · sans donnée dans le pbf Bxl : 4
-- `entrance=*` (toutes valeurs confondues) : 12727 features — rendu (rendu uniforme par clé, pas par valeur)
+- `entrance=*` (toutes valeurs confondues) : 12744 features — rendu (rendu uniforme par clé, pas par valeur)
 
 ## ⚠ Présents dans Bxl mais non rendus
 
@@ -13,8 +13,8 @@ Ces valeurs existent dans le pbf mais n'ont pas de sous-type dans `layers.street
 
 | tag | valeur | features |
 | :--- | :--- | ---: |
-| `amenity` | `bicycle_parking` | 7682 |
-| `amenity` | `shelter` | 3680 |
+| `amenity` | `bicycle_parking` | 7683 |
+| `amenity` | `shelter` | 3682 |
 | `barrier` | `block` | 297 |
 | `barrier` | `swing_gate` | 66 |
 | `amenity` | `waste_disposal` | 54 |
@@ -30,16 +30,16 @@ Ces valeurs existent dans le pbf mais n'ont pas de sous-type dans `layers.street
 | tag | valeur | features |
 | :--- | :--- | ---: |
 | `highway` | `street_lamp` | 10246 |
-| `amenity` | `bench` | 7819 |
+| `amenity` | `bench` | 7821 |
 | `barrier` | `bollard` | 7352 |
-| `amenity` | `waste_basket` | 6860 |
+| `amenity` | `waste_basket` | 6864 |
 | `barrier` | `fence` | 4665 |
 | `barrier` | `gate` | 3535 |
 | `amenity` | `vending_machine` | 1827 |
-| `tourism` | `artwork` | 1212 |
+| `tourism` | `artwork` | 1213 |
 | `amenity` | `recycling` | 947 |
-| `barrier` | `lift_gate` | 847 |
-| `amenity` | `charging_station` | 773 |
+| `barrier` | `lift_gate` | 848 |
+| `amenity` | `charging_station` | 774 |
 | `emergency` | `fire_hydrant` | 647 |
 | `amenity` | `fountain` | 496 |
 | `amenity` | `post_box` | 414 |
@@ -52,7 +52,7 @@ Ces valeurs existent dans le pbf mais n'ont pas de sous-type dans `layers.street
 | `amenity` | `drinking_water` | 182 |
 | `barrier` | `cycle_barrier` | 132 |
 | `amenity` | `bicycle_repair_station` | 131 |
-| `amenity` | `atm` | 113 |
+| `amenity` | `atm` | 114 |
 | `amenity` | `public_bookcase` | 108 |
 | `barrier` | `planter` | 75 |
 | `amenity` | `clock` | 51 |
