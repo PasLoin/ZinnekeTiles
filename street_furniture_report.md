@@ -5,7 +5,7 @@ Comparaison entre les tags `amenity=*` / `barrier=*` / `highway=street_lamp` / `
 - ✓ rendus : 38
 - ⚠ manquants (présents mais sans style) : 11
 - · sans donnée dans le pbf Bxl : 4
-- `entrance=*` (toutes valeurs confondues) : 12751 features — rendu (rendu uniforme par clé, pas par valeur)
+- `entrance=*` (toutes valeurs confondues) : 12752 features — rendu (rendu uniforme par clé, pas par valeur)
 
 ## ⚠ Présents dans Bxl mais non rendus
 
@@ -13,7 +13,7 @@ Ces valeurs existent dans le pbf mais n'ont pas de sous-type dans `layers.street
 
 | tag | valeur | features |
 | :--- | :--- | ---: |
-| `amenity` | `bicycle_parking` | 7683 |
+| `amenity` | `bicycle_parking` | 7685 |
 | `amenity` | `shelter` | 3682 |
 | `barrier` | `block` | 295 |
 | `barrier` | `swing_gate` | 66 |
@@ -34,8 +34,8 @@ Ces valeurs existent dans le pbf mais n'ont pas de sous-type dans `layers.street
 | `barrier` | `bollard` | 7366 |
 | `amenity` | `waste_basket` | 6865 |
 | `barrier` | `fence` | 4667 |
-| `barrier` | `gate` | 3553 |
-| `amenity` | `vending_machine` | 1829 |
+| `barrier` | `gate` | 3559 |
+| `amenity` | `vending_machine` | 1830 |
 | `tourism` | `artwork` | 1213 |
 | `amenity` | `recycling` | 947 |
 | `barrier` | `lift_gate` | 848 |
@@ -85,7 +85,7 @@ Configurés et/ou listés comme candidats (wiki OSM), mais absents de l'extrait 
 
 | vending | features |
 | :--- | ---: |
-| `parking_tickets` | 1463 |
+| `parking_tickets` | 1464 |
 | `public_transport_tickets` | 234 |
 | `excrement_bags` | 63 |
 | `newspapers` | 18 |
