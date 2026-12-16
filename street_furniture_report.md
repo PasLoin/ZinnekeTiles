@@ -34,7 +34,7 @@ Ces valeurs existent dans le pbf mais n'ont pas de sous-type dans `layers.street
 | `barrier` | `bollard` | 7365 |
 | `amenity` | `waste_basket` | 6866 |
 | `barrier` | `fence` | 4667 |
-| `barrier` | `gate` | 3560 |
+| `barrier` | `gate` | 3563 |
 | `amenity` | `vending_machine` | 1830 |
 | `tourism` | `artwork` | 1213 |
 | `amenity` | `recycling` | 947 |
