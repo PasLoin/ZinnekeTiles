@@ -204,7 +204,9 @@ import {
   visibleLevels, sameLevels, panelLevels, levelLabel,
   LEVEL_AWARE_SOURCES, poiLevelFilter, levelAwareFilter,
   isIsolated, keepsInIsolation, BUILDING_LAYERS,
+  GHOST_OPACITY, shownLevels, levelShade, levelLabelItems, levelsBbox,
 } from './indoor.js';
+import { createLevelLabelsLayer } from './indoor_labels.js';
 import { createRoofsLayer, eavesHeight, ROOFS_URL } from './roofs.js';
 import { loadManifest, requestedStyleId, resolveStyle, defaultStyleId, styleHref, initStyleSelect } from './style_variants.js';
 
@@ -259,6 +261,11 @@ function initMap(style, dataInfo) {
     }
   }
   const indoorLayers = lazyLayersOf(lazy, 'indoor');
+  const indoorColors = Object.fromEntries(
+    indoorLayers.map(l => [l.id, (l.paint || {})['fill-extrusion-color']]),
+  );
+  const flatOpacity = {};
+  let labelsLayer = null;
   const levelAwareLayerIds = style.layers
     .filter(l => LEVEL_AWARE_SOURCES.includes(l.source))
     .map(l => l.id);
@@ -344,10 +351,17 @@ function initMap(style, dataInfo) {
   }
 
   function applyBuildings() {
-    const { visibility, dimmed } = buildingsState({
+    const { visibility, dimmed, ghost } = buildingsState({
       is3d: state.is3d, buildingsOn: state.buildingsOn, window: currentWindow(), isolated: state.isolated,
     });
     for (const [id, v] of Object.entries(visibility)) setVisibility(id, v);
+    if (map.getLayer('buildings-fill')) {
+      if (!('buildings-fill' in flatOpacity)) {
+        flatOpacity['buildings-fill'] = map.getPaintProperty('buildings-fill', 'fill-opacity') ?? 1;
+      }
+      map.setPaintProperty('buildings-fill', 'fill-opacity',
+        ghost ? GHOST_OPACITY : flatOpacity['buildings-fill']);
+    }
     for (const id of ['buildings-3d', 'building-parts-3d']) {
       if (!map.getLayer(id)) continue;
       const base = baseOpacity[id] ?? 1;
@@ -394,6 +408,30 @@ function initMap(style, dataInfo) {
 
   const indoorActive = () => state.is3d && state.indoorMode !== 'off';
 
+  function displayedLevels(win) {
+    return shownLevels(state.indoorMode, state.selected, win, state.levels);
+  }
+
+  function updateLevelLabels() {
+    const win = indoorActive() ? currentWindow() : null;
+    const shown = displayedLevels(win);
+    if (!win || !shown.length || !map.getSource('indoor')) {
+      if (labelsLayer) labelsLayer.setLabels([], null);
+      return;
+    }
+    if (!labelsLayer) {
+      labelsLayer = createLevelLabelsLayer({ minzoom: (indoorLayers[0] || {}).minzoom ?? 15 });
+      map.addLayer(labelsLayer);
+    }
+    const b = map.getBounds();
+    const bbox = levelsBbox(
+      map.querySourceFeatures('indoor', { sourceLayer: 'indoor' }),
+      shown,
+      [b.getWest(), b.getSouth(), b.getEast(), b.getNorth()],
+    );
+    labelsLayer.setLabels(levelLabelItems(win, shown, lazy), bbox);
+  }
+
   function applyIndoor() {
     const active = indoorActive();
     const win = currentWindow();
@@ -416,11 +454,16 @@ function initMap(style, dataInfo) {
       for (const [prop, value] of Object.entries(indoorPaint(extrusion, win, lazy))) {
         map.setPaintProperty(layer.id, prop, value);
       }
+      if (extrusion !== 'arrow' && indoorColors[layer.id]) {
+        map.setPaintProperty(layer.id, 'fill-extrusion-color',
+          levelShade(indoorColors[layer.id], displayedLevels(win)));
+      }
       setVisibility(layer.id, 'visible');
     }
     applyLevelAwareLayers(active);
     levelsNote.textContent = state.is3d ? indoorNote(state.indoorMode, win, state.isolated) : '';
     applyBuildings();
+    updateLevelLabels();
   }
 
   function refreshFilter(id) {
@@ -479,6 +522,7 @@ function initMap(style, dataInfo) {
 
   function refreshLevels() {
     if (!indoorActive() || !map.getSource('indoor')) return;
+    updateLevelLabels();
     const b = map.getBounds();
     const levels = visibleLevels(
       map.querySourceFeatures('indoor', { sourceLayer: 'indoor' }),

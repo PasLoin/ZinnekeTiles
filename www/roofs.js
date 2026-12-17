@@ -120,7 +120,7 @@ export function multiply(a, b) {
   return out;
 }
 
-function mainMatrix(arg) {
+export function mainMatrix(arg) {
   if (arg && arg.defaultProjectionData) return arg.defaultProjectionData.mainMatrix;
   return arg;
 }

@@ -23,6 +23,15 @@ import {
   levelAwareFilter,
   isIsolated,
   keepsInIsolation,
+  KIND_BIAS,
+  GHOST_OPACITY,
+  SHADE_COLOR,
+  shownLevels,
+  levelShade,
+  levelTag,
+  levelLabelItems,
+  levelsBbox,
+  bboxIntersection,
 } from '../../www/indoor.js';
 
 const style = JSON.parse(fs.readFileSync(path.resolve(__dirname, '../../www/style.json'), 'utf8'));
@@ -293,6 +302,15 @@ function evaluate(expr, props) {
       const n = Number(v);
       return v === null || v === undefined || !Number.isFinite(n) ? ev(args[1]) : n;
     }
+    case 'match': {
+      const value = ev(args[0]);
+      for (let i = 1; i + 1 < args.length; i += 2) {
+        if (args[i] === value) return ev(args[i + 1]);
+      }
+      return ev(args[args.length - 1]);
+    }
+    case '/':
+      return ev(args[0]) / ev(args[1]);
     case '==':
       return ev(args[0]) === ev(args[1]);
     case '!=':
@@ -455,13 +473,115 @@ describe('escaliers inclinés et flèches des escalators', () => {
   it('les flèches sont posées juste au-dessus de la marche', () => {
     const paint = indoorPaint('arrow', win, settings);
     const props = { level_min: -2, level_max: 0, z_top: -1 };
-    expect(evaluate(paint['fill-extrusion-base'], props)).toBeCloseTo(3.3);
-    expect(evaluate(paint['fill-extrusion-height'], props)).toBeCloseTo(3.42);
+    expect(evaluate(paint['fill-extrusion-base'], props)).toBeCloseTo(3.45);
+    expect(evaluate(paint['fill-extrusion-height'], props)).toBeCloseTo(3.57);
   });
 
   it('la couche des flèches existe et ne montre que les flèches', () => {
     const arrows = lazyLayersOf(lazy, 'indoor').find((l) => l.id === 'indoor-3d-arrows');
     expect(arrows.metadata['brussels:extrusion']).toBe('arrow');
     expect(JSON.stringify(arrows.filter)).toContain('arrow');
+  });
+});
+
+describe('lisibilité du mode souterrain', () => {
+  const settings = { level_height: 3, slab: 0.3, volume_ratio: 0.9 };
+  const win = { lo: -2, hi: -1, offset: -2 };
+
+  it('les dalles qui se chevauchent sont décalées selon leur type', () => {
+    const paint = indoorPaint('slab', win, settings);
+    const at = (kind) => ({
+      base: evaluate(paint['fill-extrusion-base'], { kind, level_min: -1, level_max: -1 }),
+      top: evaluate(paint['fill-extrusion-height'], { kind, level_min: -1, level_max: -1 }),
+    });
+    expect(at('platform')).toEqual({ base: 3, top: 3.3 });
+    expect(at('footway').base).toBeCloseTo(3 + KIND_BIAS.footway);
+    expect(at('footway').top).toBeCloseTo(3.3 + KIND_BIAS.footway);
+    expect(at('footway').top).toBeGreaterThan(at('platform').top);
+    expect(at('steps').top).toBeGreaterThan(at('footway').top);
+  });
+
+  it('les flèches restent au-dessus des escalators décalés', () => {
+    const slab = indoorPaint('slab', win, settings);
+    const arrow = indoorPaint('arrow', win, settings);
+    const props = { level_min: -2, level_max: -1, z_top: -1.5 };
+    const stepTop = evaluate(slab['fill-extrusion-height'], { ...props, kind: 'escalator' });
+    expect(evaluate(arrow['fill-extrusion-base'], { ...props, kind: 'arrow' })).toBeCloseTo(
+      stepTop
+    );
+  });
+
+  it('niveaux affichés : bornés par la fenêtre, limités à la sélection', () => {
+    expect(shownLevels('below', null, win, [-2, -1, 0, 1])).toEqual([-2, -1]);
+    expect(
+      shownLevels('select', new Set([-3, -1]), { lo: -3, hi: -1, offset: -3 }, [-3, -2, -1])
+    ).toEqual([-3, -1]);
+    expect(shownLevels('below', null, null, [-1])).toEqual([]);
+  });
+
+  it('un seul niveau : la couleur reste inchangée', () => {
+    expect(levelShade('#abcdef', [-1])).toBe('#abcdef');
+  });
+
+  it('plusieurs niveaux : le plus profond est assombri de 30 %', () => {
+    const expr = levelShade('#abcdef', [-2, -1]);
+    expect(expr[0]).toBe('interpolate');
+    const [, , input, stop, dark, one, color] = expr;
+    expect(dark).toBe(SHADE_COLOR);
+    expect(one).toBe(1);
+    expect(color).toBe('#abcdef');
+    expect((0 - stop) / (1 - stop)).toBeCloseTo(0.7, 2);
+    expect(evaluate(input, { level_min: -2, level_max: -2 })).toBe(0);
+    expect(evaluate(input, { level_min: -1, level_max: -1 })).toBe(1);
+    expect(evaluate(input, { level_min: -2, level_max: -1, z_top: -1.5 })).toBeCloseTo(0.5);
+  });
+
+  it('étiquettes N-1, N-2… posées sur le dessus de chaque plateau', () => {
+    expect(levelTag(-1)).toBe('N-1');
+    expect(levelTag(0)).toBe('N0');
+    expect(levelTag(2)).toBe('N+2');
+    expect(levelLabelItems(win, [-2, -1], settings)).toEqual([
+      { level: -2, text: 'N-2', z: 0.3 },
+      { level: -1, text: 'N-1', z: 3.3 },
+    ]);
+    expect(levelLabelItems(null, [-1], settings)).toEqual([]);
+  });
+
+  it('emprise des niveaux affichés, rognée à la vue', () => {
+    const square = (x, y) => ({
+      type: 'Polygon',
+      coordinates: [
+        [
+          [x, y],
+          [x + 1, y],
+          [x + 1, y + 1],
+          [x, y + 1],
+          [x, y],
+        ],
+      ],
+    });
+    const features = [
+      { geometry: square(0, 0), properties: { level_min: -1, level_max: -1 } },
+      { geometry: square(5, 5), properties: { level_min: 0, level_max: 0 } },
+      { geometry: square(2, 2), properties: { level_min: -2, level_max: -1 } },
+    ];
+    expect(levelsBbox(features, [-1], null)).toEqual([0, 0, 3, 3]);
+    expect(levelsBbox(features, [-1], [0.5, 0.5, 10, 10])).toEqual([0.5, 0.5, 3, 3]);
+    expect(levelsBbox(features, [-5], null)).toBeNull();
+    expect(bboxIntersection([0, 0, 1, 1], [2, 2, 3, 3])).toBeNull();
+  });
+
+  it('vue isolée en 3D : emprises des bâtiments en fantôme', () => {
+    const iso = buildingsState({ is3d: true, buildingsOn: true, window: win, isolated: true });
+    expect(iso.ghost).toBe(true);
+    expect(GHOST_OPACITY).toBeLessThan(1);
+    expect(buildingsState({ is3d: false, buildingsOn: true, window: null }).ghost).toBe(false);
+    expect(
+      buildingsState({ is3d: true, buildingsOn: true, window: { lo: 0, hi: 99, offset: 0 } }).ghost
+    ).toBe(false);
+  });
+
+  it('les étiquettes de niveau survivent à la vue isolée', () => {
+    expect(keepsInIsolation({ id: 'indoor-level-labels', type: 'custom' })).toBe(true);
   });
 });
