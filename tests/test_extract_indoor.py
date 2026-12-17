@@ -1,4 +1,5 @@
 import json
+import math
 import subprocess
 import sys
 from pathlib import Path
@@ -107,6 +108,62 @@ def test_elevator_node_becomes_square_column():
     scale = ei.metric_scale(geom)
     assert geom.area * scale[0] * scale[1] == pytest.approx(1.8**2, rel=0.05)
     assert (built["properties"]["level_min"], built["properties"]["level_max"]) == (-2.0, 0.0)
+
+
+def _square_edge_angles(geom):
+    scale = ei.metric_scale(geom)
+    coords = [(x * scale[0], y * scale[1]) for x, y in geom.exterior.coords]
+    out = set()
+    for (x0, y0), (x1, y1) in zip(coords, coords[1:], strict=False):
+        out.add(round(math.degrees(math.atan2(y1 - y0, x1 - x0)) % 90, 1) % 90)
+    return out
+
+
+def test_elevator_node_without_way_stays_axis_aligned():
+    built, _ = ei.build_feature(
+        "elevator", feat(POINT, 30, "node", highway="elevator", level="-1;0")
+    )
+    assert _square_edge_angles(shape(built["geometry"])) == {0.0}
+
+
+def test_elevator_node_follows_connected_way_direction():
+    lat0 = math.radians(50.85)
+    dlon = 10 / (111_320 * math.cos(lat0))
+    dlat = 10 / 110_540.0
+    way = feat(
+        {"type": "LineString", "coordinates": [[4.35, 50.85], [4.35 + dlon, 50.85 + dlat]]},
+        31,
+        highway="footway",
+        level="-1",
+    )
+    lift = feat(POINT, 32, "node", highway="elevator", level="-1;0")
+    bearings = ei.build_vertex_bearings([way, lift])
+    assert math.degrees(bearings[ei.vertex_key((4.35, 50.85))]) % 90 == pytest.approx(45, abs=0.1)
+    built, _ = ei.build_feature("elevator", lift, bearings)
+    geom = shape(built["geometry"])
+    assert _square_edge_angles(geom) == {45.0}
+    scale = ei.metric_scale(geom)
+    assert geom.area * scale[0] * scale[1] == pytest.approx(1.8**2, rel=0.05)
+    assert geom.centroid.x == pytest.approx(4.35) and geom.centroid.y == pytest.approx(50.85)
+
+
+def test_elevator_bearing_averages_perpendicular_ways():
+    lat0 = math.radians(50.85)
+    dlon = 10 / (111_320 * math.cos(lat0))
+    dlat = 10 / 110_540.0
+    origin = [4.35, 50.85]
+    a = feat(
+        {"type": "LineString", "coordinates": [origin, [4.35 + dlon, 50.85 + dlat]]},
+        33,
+        highway="footway",
+    )
+    b = feat(
+        {"type": "LineString", "coordinates": [[4.35 - dlon, 50.85 + dlat], origin]},
+        34,
+        highway="corridor",
+    )
+    bearings = ei.build_vertex_bearings([a, b])
+    assert math.degrees(bearings[ei.vertex_key(origin)]) % 90 == pytest.approx(45, abs=0.1)
 
 
 def test_closed_way_keeps_area_for_rooms_and_line_for_walls():

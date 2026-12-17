@@ -11,6 +11,7 @@ from osm_levels import format_level, parse_level_values, underground_level
 try:
     import numpy as np
     import shapely
+    from shapely.affinity import rotate
     from shapely.geometry import Polygon, mapping, shape
     from shapely.ops import linemerge, substring
 except ImportError:
@@ -87,7 +88,7 @@ def metric_scale(geom):
     return np.array([111_320 * math.cos(lat0), 110_540.0])
 
 
-def to_area(geom, kind):
+def to_area(geom, kind, angle=None):
     if geom.is_empty:
         return None
     if geom.geom_type in AREA:
@@ -101,6 +102,8 @@ def to_area(geom, kind):
         if not size:
             return None
         buffered = metric.buffer(size / 2, cap_style=3, join_style=2)
+        if angle:
+            buffered = rotate(buffered, angle, origin=metric.centroid, use_radians=True)
     else:
         width = LINE_WIDTHS.get(kind, 1.2)
         buffered = metric.buffer(width / 2, cap_style=2, join_style=2)
@@ -143,13 +146,21 @@ def select_features(features):
     return [(kind, feat) for _, kind, feat in best.values()]
 
 
-def build_feature(kind, feat):
+def point_angle(geom, vertex_bearings):
+    if not vertex_bearings or geom.geom_type != "Point":
+        return None
+    return vertex_bearings.get(vertex_key((geom.x, geom.y)))
+
+
+def build_feature(kind, feat, vertex_bearings=None):
     props = feat.get("properties") or {}
     levels, approx = resolve_levels(props, kind)
     if not levels:
         return None, None
     try:
-        area = to_area(shape(feat["geometry"]), kind)
+        geom = shape(feat["geometry"])
+        angle = point_angle(geom, vertex_bearings) if kind in POINT_SIZES else None
+        area = to_area(geom, kind, angle)
     except Exception:
         return None, None
     if area is None:
@@ -196,6 +207,53 @@ def build_vertex_levels(features):
         for coord in coords:
             index.setdefault(vertex_key(coord), set()).update(levels)
     return index
+
+
+def _line_parts(coords):
+    if not isinstance(coords, list) or not coords:
+        return []
+    if isinstance(coords[0], (int, float)):
+        return []
+    if isinstance(coords[0][0], (int, float)):
+        return [coords]
+    parts = []
+    for item in coords:
+        parts.extend(_line_parts(item))
+    return parts
+
+
+def _segment_angle(a, b):
+    lat0 = math.radians((a[1] + b[1]) / 2)
+    dx = (b[0] - a[0]) * 111_320 * math.cos(lat0)
+    dy = (b[1] - a[1]) * 110_540.0
+    if dx == 0 and dy == 0:
+        return None
+    return math.atan2(dy, dx)
+
+
+def build_vertex_bearings(features):
+    sums = {}
+    for feat in features:
+        props = feat.get("properties") or {}
+        geom = feat.get("geometry") or {}
+        if geom.get("type") not in LINE or classify(props) in (None, "wall", "elevator"):
+            continue
+        for part in _line_parts(geom.get("coordinates")):
+            for i in range(len(part) - 1):
+                angle = _segment_angle(part[i], part[i + 1])
+                if angle is None:
+                    continue
+                vec = (math.cos(4 * angle), math.sin(4 * angle))
+                for coord in (part[i], part[i + 1]):
+                    acc = sums.setdefault(vertex_key(coord), [0.0, 0.0])
+                    acc[0] += vec[0]
+                    acc[1] += vec[1]
+    bearings = {}
+    for key, (cx, cy) in sums.items():
+        if math.hypot(cx, cy) < 1e-9:
+            continue
+        bearings[key] = math.atan2(cy, cx) / 4
+    return bearings
 
 
 def _collect_coords(coords, out):
@@ -311,8 +369,8 @@ def sloped_features(kind, line, levels, base_props, climbs_forward):
     return out
 
 
-def build_features(kind, feat, vertex_levels=None):
-    built, levels = build_feature(kind, feat)
+def build_features(kind, feat, vertex_levels=None, vertex_bearings=None):
+    built, levels = build_feature(kind, feat, vertex_bearings)
     if built is None or kind not in SLOPED_KINDS or levels[0] == levels[-1]:
         return ([built] if built else []), levels
     props = feat.get("properties") or {}
@@ -346,8 +404,9 @@ def main():
     out, level_counts, kinds = [], Counter(), Counter()
     skipped = 0
     vertex_levels = build_vertex_levels(features)
+    vertex_bearings = build_vertex_bearings(features)
     for kind, feat in select_features(features):
-        built, levels = build_features(kind, feat, vertex_levels)
+        built, levels = build_features(kind, feat, vertex_levels, vertex_bearings)
         if not built:
             skipped += 1
             continue
