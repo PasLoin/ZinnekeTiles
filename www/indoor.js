@@ -52,7 +52,7 @@ export function levelWindow(mode, selected, available) {
     const below = (available || []).filter((v) => v < 0);
     if (!below.length) return null;
     const lo = Math.min(...below);
-    return { lo, hi: Math.max(...below), offset: lo };
+    return { lo, hi: 0, offset: lo };
   }
   if (mode === 'select') {
     const values = [...(selected || [])].map(Number).filter(Number.isFinite);
@@ -125,6 +125,7 @@ export function shownLevels(mode, selected, win, levels) {
   return [...new Set((levels || []).map(Number))]
     .filter((v) => Number.isFinite(v) && v >= win.lo && v <= win.hi)
     .filter((v) => !picked || picked.has(v))
+    .filter((v) => mode !== 'below' || v < 0)
     .sort((a, b) => a - b);
 }
 
@@ -136,20 +137,6 @@ export function levelShade(color, shown) {
   const t = ['/', ['-', clamped, lo], hi - lo];
   const k = Math.round(((1 - SHADE_STRENGTH) / SHADE_STRENGTH) * 1000) / 1000;
   return ['interpolate', ['linear'], t, -k, SHADE_COLOR, 1, color];
-}
-
-export function levelTag(value) {
-  if (value === 0) return 'N0';
-  return value > 0 ? `N+${value}` : `N${value}`;
-}
-
-export function levelLabelItems(win, shown, settings) {
-  if (!win) return [];
-  return (shown || []).map((level) => ({
-    level,
-    text: levelTag(level),
-    z: (level - win.offset) * settings.level_height + settings.slab,
-  }));
 }
 
 export function indoorNote(mode, win, isolated = false) {
@@ -218,32 +205,6 @@ export function geometryBbox(geometry) {
   return Number.isFinite(w) ? [w, s, e, n] : null;
 }
 
-export function bboxIntersection(a, b) {
-  if (!bboxIntersects(a, b)) return null;
-  return [Math.max(a[0], b[0]), Math.max(a[1], b[1]), Math.min(a[2], b[2]), Math.min(a[3], b[3])];
-}
-
-export function levelsBbox(features, shown, bounds) {
-  const wanted = new Set(shown || []);
-  let out = null;
-  for (const f of features || []) {
-    if (!featureLevels(f.properties).some((v) => wanted.has(v))) continue;
-    const box = bounds
-      ? bboxIntersection(geometryBbox(f.geometry), bounds)
-      : geometryBbox(f.geometry);
-    if (!box) continue;
-    out = out
-      ? [
-          Math.min(out[0], box[0]),
-          Math.min(out[1], box[1]),
-          Math.max(out[2], box[2]),
-          Math.max(out[3], box[3]),
-        ]
-      : box;
-  }
-  return out;
-}
-
 export function bboxIntersects(a, b) {
   return !!a && !!b && a[0] <= b[2] && a[2] >= b[0] && a[1] <= b[3] && a[3] >= b[1];
 }
@@ -301,7 +262,6 @@ export function levelAwareFilter(current, memo, extra) {
 
 export const ISOLATION_KEEP = new Set([
   'background',
-  'indoor-level-labels',
   ...BUILDING_LAYERS.flat,
   ...BUILDING_LAYERS.extruded,
 ]);

@@ -28,10 +28,6 @@ import {
   SHADE_COLOR,
   shownLevels,
   levelShade,
-  levelTag,
-  levelLabelItems,
-  levelsBbox,
-  bboxIntersection,
 } from '../../www/indoor.js';
 
 const style = JSON.parse(fs.readFileSync(path.resolve(__dirname, '../../www/style.json'), 'utf8'));
@@ -54,7 +50,7 @@ describe('levelWindow', () => {
   });
 
   it('souterrain : le niveau le plus bas est posé au sol', () => {
-    expect(levelWindow('below', [], available)).toEqual({ lo: -3, hi: -0.5, offset: -3 });
+    expect(levelWindow('below', [], available)).toEqual({ lo: -3, hi: 0, offset: -3 });
     expect(levelWindow('below', [], [0, 1])).toBeNull();
   });
 
@@ -512,7 +508,9 @@ describe('lisibilité du mode souterrain', () => {
   });
 
   it('niveaux affichés : bornés par la fenêtre, limités à la sélection', () => {
-    expect(shownLevels('below', null, win, [-2, -1, 0, 1])).toEqual([-2, -1]);
+    expect(shownLevels('below', null, { lo: -2, hi: 0, offset: -2 }, [-2, -1, 0, 1])).toEqual([
+      -2, -1,
+    ]);
     expect(
       shownLevels('select', new Set([-3, -1]), { lo: -3, hi: -1, offset: -3 }, [-3, -2, -1])
     ).toEqual([-3, -1]);
@@ -536,41 +534,6 @@ describe('lisibilité du mode souterrain', () => {
     expect(evaluate(input, { level_min: -2, level_max: -1, z_top: -1.5 })).toBeCloseTo(0.5);
   });
 
-  it('étiquettes N-1, N-2… posées sur le dessus de chaque plateau', () => {
-    expect(levelTag(-1)).toBe('N-1');
-    expect(levelTag(0)).toBe('N0');
-    expect(levelTag(2)).toBe('N+2');
-    expect(levelLabelItems(win, [-2, -1], settings)).toEqual([
-      { level: -2, text: 'N-2', z: 0.3 },
-      { level: -1, text: 'N-1', z: 3.3 },
-    ]);
-    expect(levelLabelItems(null, [-1], settings)).toEqual([]);
-  });
-
-  it('emprise des niveaux affichés, rognée à la vue', () => {
-    const square = (x, y) => ({
-      type: 'Polygon',
-      coordinates: [
-        [
-          [x, y],
-          [x + 1, y],
-          [x + 1, y + 1],
-          [x, y + 1],
-          [x, y],
-        ],
-      ],
-    });
-    const features = [
-      { geometry: square(0, 0), properties: { level_min: -1, level_max: -1 } },
-      { geometry: square(5, 5), properties: { level_min: 0, level_max: 0 } },
-      { geometry: square(2, 2), properties: { level_min: -2, level_max: -1 } },
-    ];
-    expect(levelsBbox(features, [-1], null)).toEqual([0, 0, 3, 3]);
-    expect(levelsBbox(features, [-1], [0.5, 0.5, 10, 10])).toEqual([0.5, 0.5, 3, 3]);
-    expect(levelsBbox(features, [-5], null)).toBeNull();
-    expect(bboxIntersection([0, 0, 1, 1], [2, 2, 3, 3])).toBeNull();
-  });
-
   it('vue isolée en 3D : emprises des bâtiments en fantôme', () => {
     const iso = buildingsState({ is3d: true, buildingsOn: true, window: win, isolated: true });
     expect(iso.ghost).toBe(true);
@@ -580,8 +543,27 @@ describe('lisibilité du mode souterrain', () => {
       buildingsState({ is3d: true, buildingsOn: true, window: { lo: 0, hi: 99, offset: 0 } }).ghost
     ).toBe(false);
   });
+});
 
-  it('les étiquettes de niveau survivent à la vue isolée', () => {
-    expect(keepsInIsolation({ id: 'indoor-level-labels', type: 'custom' })).toBe(true);
+describe('escalators qui remontent au rez-de-chaussée', () => {
+  const settings = { level_height: 3, slab: 0.3, volume_ratio: 0.9 };
+
+  it('en mode souterrain, un escalator de -1 à 0 garde sa pente', () => {
+    const win = levelWindow('below', [], [-2, -1, 0]);
+    const paint = indoorPaint('slab', win, settings);
+    const top = (z) =>
+      evaluate(paint['fill-extrusion-height'], {
+        kind: 'escalator',
+        level_min: -1,
+        level_max: 0,
+        z_top: z,
+      });
+    expect(top(-0.75)).toBeLessThan(top(-0.25));
+    expect(top(0)).toBeCloseTo(6 + 0.3 + 0.15);
+  });
+
+  it('les éléments du seul niveau 0 restent exclus du mode souterrain', () => {
+    expect(evaluate(levelFilter('below'), { level_min: 0, level_max: 0 })).toBe(false);
+    expect(evaluate(levelFilter('below'), { level_min: -1, level_max: 0 })).toBe(true);
   });
 });

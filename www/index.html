@@ -204,9 +204,8 @@ import {
   visibleLevels, sameLevels, panelLevels, levelLabel,
   LEVEL_AWARE_SOURCES, poiLevelFilter, levelAwareFilter,
   isIsolated, keepsInIsolation, BUILDING_LAYERS,
-  GHOST_OPACITY, shownLevels, levelShade, levelLabelItems, levelsBbox,
+  GHOST_OPACITY, shownLevels, levelShade,
 } from './indoor.js';
-import { createLevelLabelsLayer } from './indoor_labels.js';
 import { createRoofsLayer, eavesHeight, ROOFS_URL } from './roofs.js';
 import { loadManifest, requestedStyleId, resolveStyle, defaultStyleId, styleHref, initStyleSelect } from './style_variants.js';
 
@@ -265,7 +264,6 @@ function initMap(style, dataInfo) {
     indoorLayers.map(l => [l.id, (l.paint || {})['fill-extrusion-color']]),
   );
   const flatOpacity = {};
-  let labelsLayer = null;
   const levelAwareLayerIds = style.layers
     .filter(l => LEVEL_AWARE_SOURCES.includes(l.source))
     .map(l => l.id);
@@ -412,26 +410,6 @@ function initMap(style, dataInfo) {
     return shownLevels(state.indoorMode, state.selected, win, state.levels);
   }
 
-  function updateLevelLabels() {
-    const win = indoorActive() ? currentWindow() : null;
-    const shown = displayedLevels(win);
-    if (!win || !shown.length || !map.getSource('indoor')) {
-      if (labelsLayer) labelsLayer.setLabels([], null);
-      return;
-    }
-    if (!labelsLayer) {
-      labelsLayer = createLevelLabelsLayer({ minzoom: (indoorLayers[0] || {}).minzoom ?? 15 });
-      map.addLayer(labelsLayer);
-    }
-    const b = map.getBounds();
-    const bbox = levelsBbox(
-      map.querySourceFeatures('indoor', { sourceLayer: 'indoor' }),
-      shown,
-      [b.getWest(), b.getSouth(), b.getEast(), b.getNorth()],
-    );
-    labelsLayer.setLabels(levelLabelItems(win, shown, lazy), bbox);
-  }
-
   function applyIndoor() {
     const active = indoorActive();
     const win = currentWindow();
@@ -463,7 +441,6 @@ function initMap(style, dataInfo) {
     applyLevelAwareLayers(active);
     levelsNote.textContent = state.is3d ? indoorNote(state.indoorMode, win, state.isolated) : '';
     applyBuildings();
-    updateLevelLabels();
   }
 
   function refreshFilter(id) {
@@ -522,7 +499,6 @@ function initMap(style, dataInfo) {
 
   function refreshLevels() {
     if (!indoorActive() || !map.getSource('indoor')) return;
-    updateLevelLabels();
     const b = map.getBounds();
     const levels = visibleLevels(
       map.querySourceFeatures('indoor', { sourceLayer: 'indoor' }),
