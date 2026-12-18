@@ -44,6 +44,16 @@ INDOOR_ARROW_KINDS = ["arrow"]
 INDOOR_ARROW_THICKNESS = 0.12
 
 
+INDOOR_KIND_BIAS = {
+    "pedestrian": 0.05,
+    "area": 0.05,
+    "corridor": 0.1,
+    "footway": 0.1,
+    "steps": 0.15,
+    "escalator": 0.15,
+}
+
+
 INDOOR_DEFAULT_WINDOW = {"lo": 0, "hi": 99, "offset": 0}
 
 
@@ -74,13 +84,27 @@ def indoor_paint(extrusion, window, settings):
     base = indoor_level_expr("level_min", window, h)
     top = indoor_level_expr("top", window, h)
     if extrusion == "arrow":
-        lifted = ["+", top, settings["slab"]]
+        lifted = ["+", top, round(settings["slab"] + INDOOR_KIND_BIAS["escalator"], 3)]
         return {
             "fill-extrusion-base": lifted,
             "fill-extrusion-height": ["+", lifted, INDOOR_ARROW_THICKNESS],
         }
-    extra = settings["slab"] if extrusion == "slab" else round(h * settings["volume_ratio"], 3)
+    if extrusion == "slab":
+        bias = indoor_kind_bias()
+        return {
+            "fill-extrusion-base": ["+", base, bias],
+            "fill-extrusion-height": ["+", top, ["+", bias, settings["slab"]]],
+        }
+    extra = round(h * settings["volume_ratio"], 3)
     return {"fill-extrusion-base": base, "fill-extrusion-height": ["+", top, extra]}
+
+
+def indoor_kind_bias():
+    expr = ["match", ["get", "kind"]]
+    for kind in sorted(INDOOR_KIND_BIAS):
+        expr += [kind, INDOOR_KIND_BIAS[kind]]
+    expr.append(0)
+    return expr
 
 
 def indoor_layers(settings):

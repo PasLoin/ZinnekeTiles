@@ -2301,28 +2301,51 @@
             ],
             "fill-extrusion-opacity": 0.9,
             "fill-extrusion-base": [
-              "*",
+              "+",
               [
-                "-",
+                "*",
                 [
-                  "max",
-                  0,
+                  "-",
                   [
-                    "min",
-                    99,
+                    "max",
+                    0,
                     [
-                      "to-number",
+                      "min",
+                      99,
                       [
-                        "get",
-                        "level_min"
-                      ],
-                      0
+                        "to-number",
+                        [
+                          "get",
+                          "level_min"
+                        ],
+                        0
+                      ]
                     ]
-                  ]
+                  ],
+                  0
                 ],
-                0
+                3.0
               ],
-              3.0
+              [
+                "match",
+                [
+                  "get",
+                  "kind"
+                ],
+                "area",
+                0.05,
+                "corridor",
+                0.1,
+                "escalator",
+                0.15,
+                "footway",
+                0.1,
+                "pedestrian",
+                0.05,
+                "steps",
+                0.15,
+                0
+              ]
             ],
             "fill-extrusion-height": [
               "+",
@@ -2357,7 +2380,30 @@
                 ],
                 3.0
               ],
-              0.3
+              [
+                "+",
+                [
+                  "match",
+                  [
+                    "get",
+                    "kind"
+                  ],
+                  "area",
+                  0.05,
+                  "corridor",
+                  0.1,
+                  "escalator",
+                  0.15,
+                  "footway",
+                  0.1,
+                  "pedestrian",
+                  0.05,
+                  "steps",
+                  0.15,
+                  0
+                ],
+                0.3
+              ]
             ]
           }
         },
@@ -2573,7 +2619,7 @@
                 ],
                 3.0
               ],
-              0.3
+              0.45
             ],
             "fill-extrusion-height": [
               "+",
@@ -2610,7 +2656,7 @@
                   ],
                   3.0
                 ],
-                0.3
+                0.45
               ],
               0.12
             ]

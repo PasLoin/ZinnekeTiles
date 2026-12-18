@@ -11,6 +11,28 @@ const NUM = (field) => ['to-number', ['get', field], 0];
 
 export const ARROW_THICKNESS = 0.12;
 
+export const KIND_BIAS = {
+  pedestrian: 0.05,
+  area: 0.05,
+  corridor: 0.1,
+  footway: 0.1,
+  steps: 0.15,
+  escalator: 0.15,
+};
+
+export const GHOST_OPACITY = 0.35;
+
+export const SHADE_COLOR = '#1f1d2b';
+
+export const SHADE_STRENGTH = 0.3;
+
+export function kindBias() {
+  const expr = ['match', ['get', 'kind']];
+  for (const kind of Object.keys(KIND_BIAS).sort()) expr.push(kind, KIND_BIAS[kind]);
+  expr.push(0);
+  return expr;
+}
+
 const VALUE = (field) =>
   field === 'top'
     ? ['to-number', ['coalesce', ['get', 'z_top'], ['get', 'level_max']], 0]
@@ -30,7 +52,7 @@ export function levelWindow(mode, selected, available) {
     const below = (available || []).filter((v) => v < 0);
     if (!below.length) return null;
     const lo = Math.min(...below);
-    return { lo, hi: Math.max(...below), offset: lo };
+    return { lo, hi: 0, offset: lo };
   }
   if (mode === 'select') {
     const values = [...(selected || [])].map(Number).filter(Number.isFinite);
@@ -67,14 +89,20 @@ export function indoorPaint(extrusion, win, settings) {
   const h = settings.level_height;
   const top = levelExpr('top', win, h);
   if (extrusion === 'arrow') {
-    const lifted = ['+', top, settings.slab];
+    const lifted = ['+', top, Math.round((settings.slab + KIND_BIAS.escalator) * 1000) / 1000];
     return {
       'fill-extrusion-base': lifted,
       'fill-extrusion-height': ['+', lifted, ARROW_THICKNESS],
     };
   }
-  const extra =
-    extrusion === 'slab' ? settings.slab : Math.round(h * settings.volume_ratio * 1000) / 1000;
+  if (extrusion === 'slab') {
+    const bias = kindBias();
+    return {
+      'fill-extrusion-base': ['+', levelExpr('level_min', win, h), bias],
+      'fill-extrusion-height': ['+', top, ['+', bias, settings.slab]],
+    };
+  }
+  const extra = Math.round(h * settings.volume_ratio * 1000) / 1000;
   return {
     'fill-extrusion-base': levelExpr('level_min', win, h),
     'fill-extrusion-height': ['+', top, extra],
@@ -88,7 +116,27 @@ export function buildingsState({ is3d, buildingsOn, window: win, isolated = fals
   const visibility = {};
   for (const id of BUILDING_LAYERS.flat) visibility[id] = flat ? 'visible' : 'none';
   for (const id of BUILDING_LAYERS.extruded) visibility[id] = extruded ? 'visible' : 'none';
-  return { visibility, dimmed: extruded && !!win };
+  return { visibility, dimmed: extruded && !!win, ghost: flat && is3d && isolated };
+}
+
+export function shownLevels(mode, selected, win, levels) {
+  if (!win) return [];
+  const picked = mode === 'select' ? new Set([...(selected || [])].map(Number)) : null;
+  return [...new Set((levels || []).map(Number))]
+    .filter((v) => Number.isFinite(v) && v >= win.lo && v <= win.hi)
+    .filter((v) => !picked || picked.has(v))
+    .filter((v) => mode !== 'below' || v < 0)
+    .sort((a, b) => a - b);
+}
+
+export function levelShade(color, shown) {
+  if (!shown || shown.length < 2) return color;
+  const lo = shown[0];
+  const hi = shown[shown.length - 1];
+  const clamped = ['max', lo, ['min', hi, VALUE('top')]];
+  const t = ['/', ['-', clamped, lo], hi - lo];
+  const k = Math.round(((1 - SHADE_STRENGTH) / SHADE_STRENGTH) * 1000) / 1000;
+  return ['interpolate', ['linear'], t, -k, SHADE_COLOR, 1, color];
 }
 
 export function indoorNote(mode, win, isolated = false) {

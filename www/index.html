@@ -204,6 +204,7 @@ import {
   visibleLevels, sameLevels, panelLevels, levelLabel,
   LEVEL_AWARE_SOURCES, poiLevelFilter, levelAwareFilter,
   isIsolated, keepsInIsolation, BUILDING_LAYERS,
+  GHOST_OPACITY, shownLevels, levelShade,
 } from './indoor.js';
 import { createRoofsLayer, eavesHeight, ROOFS_URL } from './roofs.js';
 import { loadManifest, requestedStyleId, resolveStyle, defaultStyleId, styleHref, initStyleSelect } from './style_variants.js';
@@ -259,6 +260,10 @@ function initMap(style, dataInfo) {
     }
   }
   const indoorLayers = lazyLayersOf(lazy, 'indoor');
+  const indoorColors = Object.fromEntries(
+    indoorLayers.map(l => [l.id, (l.paint || {})['fill-extrusion-color']]),
+  );
+  const flatOpacity = {};
   const levelAwareLayerIds = style.layers
     .filter(l => LEVEL_AWARE_SOURCES.includes(l.source))
     .map(l => l.id);
@@ -344,10 +349,17 @@ function initMap(style, dataInfo) {
   }
 
   function applyBuildings() {
-    const { visibility, dimmed } = buildingsState({
+    const { visibility, dimmed, ghost } = buildingsState({
       is3d: state.is3d, buildingsOn: state.buildingsOn, window: currentWindow(), isolated: state.isolated,
     });
     for (const [id, v] of Object.entries(visibility)) setVisibility(id, v);
+    if (map.getLayer('buildings-fill')) {
+      if (!('buildings-fill' in flatOpacity)) {
+        flatOpacity['buildings-fill'] = map.getPaintProperty('buildings-fill', 'fill-opacity') ?? 1;
+      }
+      map.setPaintProperty('buildings-fill', 'fill-opacity',
+        ghost ? GHOST_OPACITY : flatOpacity['buildings-fill']);
+    }
     for (const id of ['buildings-3d', 'building-parts-3d']) {
       if (!map.getLayer(id)) continue;
       const base = baseOpacity[id] ?? 1;
@@ -394,6 +406,10 @@ function initMap(style, dataInfo) {
 
   const indoorActive = () => state.is3d && state.indoorMode !== 'off';
 
+  function displayedLevels(win) {
+    return shownLevels(state.indoorMode, state.selected, win, state.levels);
+  }
+
   function applyIndoor() {
     const active = indoorActive();
     const win = currentWindow();
@@ -415,6 +431,10 @@ function initMap(style, dataInfo) {
       map.setFilter(layer.id, ['all', layer.filter, levelFilter(state.indoorMode, state.selected)]);
       for (const [prop, value] of Object.entries(indoorPaint(extrusion, win, lazy))) {
         map.setPaintProperty(layer.id, prop, value);
+      }
+      if (extrusion !== 'arrow' && indoorColors[layer.id]) {
+        map.setPaintProperty(layer.id, 'fill-extrusion-color',
+          levelShade(indoorColors[layer.id], displayedLevels(win)));
       }
       setVisibility(layer.id, 'visible');
     }

@@ -23,6 +23,11 @@ import {
   levelAwareFilter,
   isIsolated,
   keepsInIsolation,
+  KIND_BIAS,
+  GHOST_OPACITY,
+  SHADE_COLOR,
+  shownLevels,
+  levelShade,
 } from '../../www/indoor.js';
 
 const style = JSON.parse(fs.readFileSync(path.resolve(__dirname, '../../www/style.json'), 'utf8'));
@@ -45,7 +50,7 @@ describe('levelWindow', () => {
   });
 
   it('souterrain : le niveau le plus bas est posé au sol', () => {
-    expect(levelWindow('below', [], available)).toEqual({ lo: -3, hi: -0.5, offset: -3 });
+    expect(levelWindow('below', [], available)).toEqual({ lo: -3, hi: 0, offset: -3 });
     expect(levelWindow('below', [], [0, 1])).toBeNull();
   });
 
@@ -293,6 +298,15 @@ function evaluate(expr, props) {
       const n = Number(v);
       return v === null || v === undefined || !Number.isFinite(n) ? ev(args[1]) : n;
     }
+    case 'match': {
+      const value = ev(args[0]);
+      for (let i = 1; i + 1 < args.length; i += 2) {
+        if (args[i] === value) return ev(args[i + 1]);
+      }
+      return ev(args[args.length - 1]);
+    }
+    case '/':
+      return ev(args[0]) / ev(args[1]);
     case '==':
       return ev(args[0]) === ev(args[1]);
     case '!=':
@@ -455,13 +469,101 @@ describe('escaliers inclinés et flèches des escalators', () => {
   it('les flèches sont posées juste au-dessus de la marche', () => {
     const paint = indoorPaint('arrow', win, settings);
     const props = { level_min: -2, level_max: 0, z_top: -1 };
-    expect(evaluate(paint['fill-extrusion-base'], props)).toBeCloseTo(3.3);
-    expect(evaluate(paint['fill-extrusion-height'], props)).toBeCloseTo(3.42);
+    expect(evaluate(paint['fill-extrusion-base'], props)).toBeCloseTo(3.45);
+    expect(evaluate(paint['fill-extrusion-height'], props)).toBeCloseTo(3.57);
   });
 
   it('la couche des flèches existe et ne montre que les flèches', () => {
     const arrows = lazyLayersOf(lazy, 'indoor').find((l) => l.id === 'indoor-3d-arrows');
     expect(arrows.metadata['brussels:extrusion']).toBe('arrow');
     expect(JSON.stringify(arrows.filter)).toContain('arrow');
+  });
+});
+
+describe('lisibilité du mode souterrain', () => {
+  const settings = { level_height: 3, slab: 0.3, volume_ratio: 0.9 };
+  const win = { lo: -2, hi: -1, offset: -2 };
+
+  it('les dalles qui se chevauchent sont décalées selon leur type', () => {
+    const paint = indoorPaint('slab', win, settings);
+    const at = (kind) => ({
+      base: evaluate(paint['fill-extrusion-base'], { kind, level_min: -1, level_max: -1 }),
+      top: evaluate(paint['fill-extrusion-height'], { kind, level_min: -1, level_max: -1 }),
+    });
+    expect(at('platform')).toEqual({ base: 3, top: 3.3 });
+    expect(at('footway').base).toBeCloseTo(3 + KIND_BIAS.footway);
+    expect(at('footway').top).toBeCloseTo(3.3 + KIND_BIAS.footway);
+    expect(at('footway').top).toBeGreaterThan(at('platform').top);
+    expect(at('steps').top).toBeGreaterThan(at('footway').top);
+  });
+
+  it('les flèches restent au-dessus des escalators décalés', () => {
+    const slab = indoorPaint('slab', win, settings);
+    const arrow = indoorPaint('arrow', win, settings);
+    const props = { level_min: -2, level_max: -1, z_top: -1.5 };
+    const stepTop = evaluate(slab['fill-extrusion-height'], { ...props, kind: 'escalator' });
+    expect(evaluate(arrow['fill-extrusion-base'], { ...props, kind: 'arrow' })).toBeCloseTo(
+      stepTop
+    );
+  });
+
+  it('niveaux affichés : bornés par la fenêtre, limités à la sélection', () => {
+    expect(shownLevels('below', null, { lo: -2, hi: 0, offset: -2 }, [-2, -1, 0, 1])).toEqual([
+      -2, -1,
+    ]);
+    expect(
+      shownLevels('select', new Set([-3, -1]), { lo: -3, hi: -1, offset: -3 }, [-3, -2, -1])
+    ).toEqual([-3, -1]);
+    expect(shownLevels('below', null, null, [-1])).toEqual([]);
+  });
+
+  it('un seul niveau : la couleur reste inchangée', () => {
+    expect(levelShade('#abcdef', [-1])).toBe('#abcdef');
+  });
+
+  it('plusieurs niveaux : le plus profond est assombri de 30 %', () => {
+    const expr = levelShade('#abcdef', [-2, -1]);
+    expect(expr[0]).toBe('interpolate');
+    const [, , input, stop, dark, one, color] = expr;
+    expect(dark).toBe(SHADE_COLOR);
+    expect(one).toBe(1);
+    expect(color).toBe('#abcdef');
+    expect((0 - stop) / (1 - stop)).toBeCloseTo(0.7, 2);
+    expect(evaluate(input, { level_min: -2, level_max: -2 })).toBe(0);
+    expect(evaluate(input, { level_min: -1, level_max: -1 })).toBe(1);
+    expect(evaluate(input, { level_min: -2, level_max: -1, z_top: -1.5 })).toBeCloseTo(0.5);
+  });
+
+  it('vue isolée en 3D : emprises des bâtiments en fantôme', () => {
+    const iso = buildingsState({ is3d: true, buildingsOn: true, window: win, isolated: true });
+    expect(iso.ghost).toBe(true);
+    expect(GHOST_OPACITY).toBeLessThan(1);
+    expect(buildingsState({ is3d: false, buildingsOn: true, window: null }).ghost).toBe(false);
+    expect(
+      buildingsState({ is3d: true, buildingsOn: true, window: { lo: 0, hi: 99, offset: 0 } }).ghost
+    ).toBe(false);
+  });
+});
+
+describe('escalators qui remontent au rez-de-chaussée', () => {
+  const settings = { level_height: 3, slab: 0.3, volume_ratio: 0.9 };
+
+  it('en mode souterrain, un escalator de -1 à 0 garde sa pente', () => {
+    const win = levelWindow('below', [], [-2, -1, 0]);
+    const paint = indoorPaint('slab', win, settings);
+    const top = (z) =>
+      evaluate(paint['fill-extrusion-height'], {
+        kind: 'escalator',
+        level_min: -1,
+        level_max: 0,
+        z_top: z,
+      });
+    expect(top(-0.75)).toBeLessThan(top(-0.25));
+    expect(top(0)).toBeCloseTo(6 + 0.3 + 0.15);
+  });
+
+  it('les éléments du seul niveau 0 restent exclus du mode souterrain', () => {
+    expect(evaluate(levelFilter('below'), { level_min: 0, level_max: 0 })).toBe(false);
+    expect(evaluate(levelFilter('below'), { level_min: -1, level_max: 0 })).toBe(true);
   });
 });
