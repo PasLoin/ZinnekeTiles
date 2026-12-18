@@ -15,7 +15,7 @@ Ces valeurs existent dans le pbf mais n'ont pas de sous-type dans `layers.street
 | :--- | :--- | ---: |
 | `amenity` | `bicycle_parking` | 7682 |
 | `amenity` | `shelter` | 3680 |
-| `barrier` | `block` | 295 |
+| `barrier` | `block` | 293 |
 | `barrier` | `swing_gate` | 66 |
 | `amenity` | `waste_disposal` | 54 |
 | `amenity` | `motorcycle_parking` | 45 |
