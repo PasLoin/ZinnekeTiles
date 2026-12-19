@@ -30,7 +30,7 @@ Ces valeurs existent dans le pbf mais n'ont pas de sous-type dans `layers.landus
 | :--- | ---: |
 | `residential` | 2394 |
 | `commercial` | 468 |
-| `construction` | 331 |
+| `construction` | 329 |
 | `industrial` | 315 |
 | `allotments` | 290 |
 | `farmland` | 242 |
