@@ -13,7 +13,7 @@ Ces valeurs existent dans le pbf mais n'ont pas de sous-type dans `layers.street
 
 | tag | valeur | features |
 | :--- | :--- | ---: |
-| `amenity` | `bicycle_parking` | 7682 |
+| `amenity` | `bicycle_parking` | 7683 |
 | `amenity` | `shelter` | 3680 |
 | `barrier` | `block` | 293 |
 | `barrier` | `swing_gate` | 66 |
@@ -30,20 +30,20 @@ Ces valeurs existent dans le pbf mais n'ont pas de sous-type dans `layers.street
 | tag | valeur | features |
 | :--- | :--- | ---: |
 | `highway` | `street_lamp` | 10276 |
-| `amenity` | `bench` | 7821 |
-| `barrier` | `bollard` | 7365 |
-| `amenity` | `waste_basket` | 6863 |
+| `amenity` | `bench` | 7825 |
+| `barrier` | `bollard` | 7366 |
+| `amenity` | `waste_basket` | 6865 |
 | `barrier` | `fence` | 4667 |
-| `barrier` | `gate` | 3564 |
+| `barrier` | `gate` | 3579 |
 | `amenity` | `vending_machine` | 1830 |
 | `tourism` | `artwork` | 1213 |
-| `amenity` | `recycling` | 946 |
-| `barrier` | `lift_gate` | 848 |
+| `amenity` | `recycling` | 945 |
+| `barrier` | `lift_gate` | 853 |
 | `amenity` | `charging_station` | 774 |
-| `emergency` | `fire_hydrant` | 647 |
+| `emergency` | `fire_hydrant` | 642 |
 | `amenity` | `fountain` | 496 |
 | `amenity` | `post_box` | 414 |
-| `amenity` | `dog_toilet` | 380 |
+| `amenity` | `dog_toilet` | 382 |
 | `amenity` | `bicycle_rental` | 367 |
 | `emergency` | `defibrillator` | 275 |
 | `amenity` | `car_sharing` | 217 |
@@ -59,8 +59,8 @@ Ces valeurs existent dans le pbf mais n'ont pas de sous-type dans `layers.street
 | `amenity` | `lounger` | 48 |
 | `emergency` | `life_ring` | 39 |
 | `amenity` | `parcel_locker` | 37 |
+| `emergency` | `assembly_point` | 25 |
 | `amenity` | `photo_booth` | 24 |
-| `emergency` | `assembly_point` | 24 |
 | `barrier` | `bus_trap` | 15 |
 | `emergency` | `fire_extinguisher` | 6 |
 | `amenity` | `give_box` | 4 |
