@@ -33,7 +33,7 @@ Ces valeurs existent dans le pbf mais n'ont pas de sous-type dans `layers.landus
 | `construction` | 329 |
 | `industrial` | 315 |
 | `allotments` | 290 |
-| `farmland` | 242 |
+| `farmland` | 232 |
 | `railway` | 197 |
 | `village_green` | 136 |
 | `garages` | 124 |
@@ -53,10 +53,10 @@ Ces valeurs existent dans le pbf mais n'ont pas de sous-type dans `layers.landus
 
 | landuse | features | couche |
 | :--- | ---: | :--- |
-| `grass` | 9816 | green (green.json) |
-| `forest` | 882 | green (green.json, via natural=wood + landuse=forest) |
+| `grass` | 9818 | green (green.json) |
+| `forest` | 883 | green (green.json, via natural=wood + landuse=forest) |
 | `flowerbed` | 589 | green (green.json) |
-| `meadow` | 499 | green (green.json) |
+| `meadow` | 506 | green (green.json) |
 | `basin` | 2 | water (water.json) |
 
 ## · Sans donnée dans le pbf Bxl
