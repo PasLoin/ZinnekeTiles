@@ -31,12 +31,12 @@ Ces valeurs existent dans le pbf mais n'ont pas de sous-type dans `layers.street
 | :--- | :--- | ---: |
 | `highway` | `street_lamp` | 10276 |
 | `amenity` | `bench` | 7826 |
-| `barrier` | `bollard` | 7367 |
+| `barrier` | `bollard` | 7368 |
 | `amenity` | `waste_basket` | 6866 |
 | `barrier` | `fence` | 4666 |
 | `barrier` | `gate` | 3583 |
 | `amenity` | `vending_machine` | 1830 |
-| `tourism` | `artwork` | 1213 |
+| `tourism` | `artwork` | 1212 |
 | `amenity` | `recycling` | 945 |
 | `barrier` | `lift_gate` | 853 |
 | `amenity` | `charging_station` | 776 |
@@ -60,7 +60,7 @@ Ces valeurs existent dans le pbf mais n'ont pas de sous-type dans `layers.street
 | `emergency` | `life_ring` | 39 |
 | `amenity` | `parcel_locker` | 37 |
 | `emergency` | `assembly_point` | 25 |
-| `amenity` | `photo_booth` | 24 |
+| `amenity` | `photo_booth` | 23 |
 | `barrier` | `bus_trap` | 15 |
 | `emergency` | `fire_extinguisher` | 6 |
 | `amenity` | `give_box` | 4 |
