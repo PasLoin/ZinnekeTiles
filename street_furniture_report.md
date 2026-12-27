@@ -5,7 +5,7 @@ Comparaison entre les tags `amenity=*` / `barrier=*` / `highway=street_lamp` / `
 - ✓ rendus : 38
 - ⚠ manquants (présents mais sans style) : 11
 - · sans donnée dans le pbf Bxl : 4
-- `entrance=*` (toutes valeurs confondues) : 12791 features — rendu (rendu uniforme par clé, pas par valeur)
+- `entrance=*` (toutes valeurs confondues) : 12811 features — rendu (rendu uniforme par clé, pas par valeur)
 
 ## ⚠ Présents dans Bxl mais non rendus
 
@@ -13,7 +13,7 @@ Ces valeurs existent dans le pbf mais n'ont pas de sous-type dans `layers.street
 
 | tag | valeur | features |
 | :--- | :--- | ---: |
-| `amenity` | `bicycle_parking` | 7684 |
+| `amenity` | `bicycle_parking` | 7686 |
 | `amenity` | `shelter` | 3682 |
 | `barrier` | `block` | 293 |
 | `barrier` | `swing_gate` | 66 |
@@ -35,17 +35,17 @@ Ces valeurs existent dans le pbf mais n'ont pas de sous-type dans `layers.street
 | `amenity` | `waste_basket` | 6867 |
 | `barrier` | `fence` | 4666 |
 | `barrier` | `gate` | 3584 |
-| `amenity` | `vending_machine` | 1830 |
+| `amenity` | `vending_machine` | 1828 |
 | `tourism` | `artwork` | 1212 |
-| `amenity` | `recycling` | 946 |
+| `amenity` | `recycling` | 948 |
 | `barrier` | `lift_gate` | 853 |
 | `amenity` | `charging_station` | 776 |
-| `emergency` | `fire_hydrant` | 638 |
+| `emergency` | `fire_hydrant` | 641 |
 | `amenity` | `fountain` | 496 |
 | `amenity` | `post_box` | 414 |
 | `amenity` | `dog_toilet` | 382 |
 | `amenity` | `bicycle_rental` | 367 |
-| `emergency` | `defibrillator` | 276 |
+| `emergency` | `defibrillator` | 277 |
 | `amenity` | `car_sharing` | 217 |
 | `amenity` | `toilets` | 213 |
 | `amenity` | `taxi` | 194 |
@@ -58,7 +58,7 @@ Ces valeurs existent dans le pbf mais n'ont pas de sous-type dans `layers.street
 | `amenity` | `clock` | 51 |
 | `amenity` | `lounger` | 48 |
 | `emergency` | `life_ring` | 39 |
-| `amenity` | `parcel_locker` | 37 |
+| `amenity` | `parcel_locker` | 38 |
 | `emergency` | `assembly_point` | 25 |
 | `amenity` | `photo_booth` | 23 |
 | `barrier` | `bus_trap` | 15 |
@@ -87,7 +87,7 @@ Configurés et/ou listés comme candidats (wiki OSM), mais absents de l'extrait 
 | :--- | ---: |
 | `parking_tickets` | 1464 |
 | `public_transport_tickets` | 234 |
-| `excrement_bags` | 63 |
+| `excrement_bags` | 62 |
 | `newspapers` | 18 |
 | `coffee` | 15 |
 | `condoms` | 6 |
@@ -105,7 +105,6 @@ Configurés et/ou listés comme candidats (wiki OSM), mais absents de l'extrait 
 | `sun_cream` | 1 |
 | `food` | 1 |
 | `drinks;food` | 1 |
-| `meat` | 1 |
 | `chemist;condoms` | 1 |
 | `elongated_coin` | 1 |
 | `condoms;menstrual_products` | 1 |
