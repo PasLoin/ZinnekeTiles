@@ -13,7 +13,7 @@ Ces valeurs existent dans le pbf mais n'ont pas de sous-type dans `layers.street
 
 | tag | valeur | features |
 | :--- | :--- | ---: |
-| `amenity` | `bicycle_parking` | 7686 |
+| `amenity` | `bicycle_parking` | 7688 |
 | `amenity` | `shelter` | 3682 |
 | `barrier` | `block` | 293 |
 | `barrier` | `swing_gate` | 66 |
@@ -34,7 +34,7 @@ Ces valeurs existent dans le pbf mais n'ont pas de sous-type dans `layers.street
 | `barrier` | `bollard` | 7369 |
 | `amenity` | `waste_basket` | 6867 |
 | `barrier` | `fence` | 4666 |
-| `barrier` | `gate` | 3584 |
+| `barrier` | `gate` | 3587 |
 | `amenity` | `vending_machine` | 1828 |
 | `tourism` | `artwork` | 1212 |
 | `amenity` | `recycling` | 948 |
@@ -47,7 +47,7 @@ Ces valeurs existent dans le pbf mais n'ont pas de sous-type dans `layers.street
 | `amenity` | `bicycle_rental` | 367 |
 | `emergency` | `defibrillator` | 277 |
 | `amenity` | `car_sharing` | 217 |
-| `amenity` | `toilets` | 213 |
+| `amenity` | `toilets` | 212 |
 | `amenity` | `taxi` | 194 |
 | `amenity` | `drinking_water` | 182 |
 | `barrier` | `cycle_barrier` | 132 |
