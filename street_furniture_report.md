@@ -5,7 +5,7 @@ Comparaison entre les tags `amenity=*` / `barrier=*` / `highway=street_lamp` / `
 - ✓ rendus : 38
 - ⚠ manquants (présents mais sans style) : 11
 - · sans donnée dans le pbf Bxl : 4
-- `entrance=*` (toutes valeurs confondues) : 12811 features — rendu (rendu uniforme par clé, pas par valeur)
+- `entrance=*` (toutes valeurs confondues) : 12822 features — rendu (rendu uniforme par clé, pas par valeur)
 
 ## ⚠ Présents dans Bxl mais non rendus
 
@@ -13,8 +13,8 @@ Ces valeurs existent dans le pbf mais n'ont pas de sous-type dans `layers.street
 
 | tag | valeur | features |
 | :--- | :--- | ---: |
-| `amenity` | `bicycle_parking` | 7688 |
-| `amenity` | `shelter` | 3682 |
+| `amenity` | `bicycle_parking` | 7689 |
+| `amenity` | `shelter` | 3686 |
 | `barrier` | `block` | 293 |
 | `barrier` | `swing_gate` | 66 |
 | `amenity` | `waste_disposal` | 54 |
@@ -32,14 +32,14 @@ Ces valeurs existent dans le pbf mais n'ont pas de sous-type dans `layers.street
 | `highway` | `street_lamp` | 10276 |
 | `amenity` | `bench` | 7826 |
 | `barrier` | `bollard` | 7369 |
-| `amenity` | `waste_basket` | 6867 |
+| `amenity` | `waste_basket` | 6868 |
 | `barrier` | `fence` | 4666 |
 | `barrier` | `gate` | 3587 |
-| `amenity` | `vending_machine` | 1828 |
+| `amenity` | `vending_machine` | 1829 |
 | `tourism` | `artwork` | 1212 |
 | `amenity` | `recycling` | 948 |
 | `barrier` | `lift_gate` | 853 |
-| `amenity` | `charging_station` | 776 |
+| `amenity` | `charging_station` | 777 |
 | `emergency` | `fire_hydrant` | 641 |
 | `amenity` | `fountain` | 496 |
 | `amenity` | `post_box` | 414 |
@@ -54,7 +54,7 @@ Ces valeurs existent dans le pbf mais n'ont pas de sous-type dans `layers.street
 | `amenity` | `bicycle_repair_station` | 131 |
 | `amenity` | `atm` | 115 |
 | `amenity` | `public_bookcase` | 108 |
-| `barrier` | `planter` | 75 |
+| `barrier` | `planter` | 74 |
 | `amenity` | `clock` | 51 |
 | `amenity` | `lounger` | 48 |
 | `emergency` | `life_ring` | 39 |
@@ -86,7 +86,7 @@ Configurés et/ou listés comme candidats (wiki OSM), mais absents de l'extrait 
 | vending | features |
 | :--- | ---: |
 | `parking_tickets` | 1464 |
-| `public_transport_tickets` | 234 |
+| `public_transport_tickets` | 235 |
 | `excrement_bags` | 62 |
 | `newspapers` | 18 |
 | `coffee` | 15 |
