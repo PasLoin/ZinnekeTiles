@@ -5,7 +5,7 @@ Comparaison entre les tags `amenity=*` / `barrier=*` / `highway=street_lamp` / `
 - ✓ rendus : 38
 - ⚠ manquants (présents mais sans style) : 11
 - · sans donnée dans le pbf Bxl : 4
-- `entrance=*` (toutes valeurs confondues) : 12822 features — rendu (rendu uniforme par clé, pas par valeur)
+- `entrance=*` (toutes valeurs confondues) : 12846 features — rendu (rendu uniforme par clé, pas par valeur)
 
 ## ⚠ Présents dans Bxl mais non rendus
 
@@ -13,7 +13,7 @@ Ces valeurs existent dans le pbf mais n'ont pas de sous-type dans `layers.street
 
 | tag | valeur | features |
 | :--- | :--- | ---: |
-| `amenity` | `bicycle_parking` | 7689 |
+| `amenity` | `bicycle_parking` | 7697 |
 | `amenity` | `shelter` | 3686 |
 | `barrier` | `block` | 293 |
 | `barrier` | `swing_gate` | 66 |
@@ -29,18 +29,18 @@ Ces valeurs existent dans le pbf mais n'ont pas de sous-type dans `layers.street
 
 | tag | valeur | features |
 | :--- | :--- | ---: |
-| `highway` | `street_lamp` | 10276 |
-| `amenity` | `bench` | 7826 |
+| `highway` | `street_lamp` | 10275 |
+| `amenity` | `bench` | 7827 |
 | `barrier` | `bollard` | 7369 |
-| `amenity` | `waste_basket` | 6868 |
+| `amenity` | `waste_basket` | 6867 |
 | `barrier` | `fence` | 4666 |
-| `barrier` | `gate` | 3587 |
+| `barrier` | `gate` | 3586 |
 | `amenity` | `vending_machine` | 1829 |
 | `tourism` | `artwork` | 1212 |
-| `amenity` | `recycling` | 948 |
+| `amenity` | `recycling` | 949 |
 | `barrier` | `lift_gate` | 853 |
 | `amenity` | `charging_station` | 777 |
-| `emergency` | `fire_hydrant` | 641 |
+| `emergency` | `fire_hydrant` | 642 |
 | `amenity` | `fountain` | 496 |
 | `amenity` | `post_box` | 414 |
 | `amenity` | `dog_toilet` | 382 |

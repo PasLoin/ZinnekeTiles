@@ -28,7 +28,7 @@ Ces valeurs existent dans le pbf mais n'ont pas de sous-type dans `layers.landus
 
 | landuse | features |
 | :--- | ---: |
-| `residential` | 2355 |
+| `residential` | 2351 |
 | `commercial` | 468 |
 | `construction` | 331 |
 | `industrial` | 315 |
