@@ -28,12 +28,12 @@ Ces valeurs existent dans le pbf mais n'ont pas de sous-type dans `layers.landus
 
 | landuse | features |
 | :--- | ---: |
-| `residential` | 2344 |
+| `residential` | 2351 |
 | `commercial` | 468 |
 | `construction` | 331 |
-| `industrial` | 313 |
+| `industrial` | 315 |
 | `allotments` | 290 |
-| `farmland` | 228 |
+| `farmland` | 232 |
 | `railway` | 197 |
 | `village_green` | 136 |
 | `garages` | 124 |
@@ -43,7 +43,7 @@ Ces valeurs existent dans le pbf mais n'ont pas de sous-type dans `layers.landus
 | `recreation_ground` | 64 |
 | `education` | 54 |
 | `farmyard` | 46 |
-| `greenfield` | 30 |
+| `greenfield` | 46 |
 | `religious` | 10 |
 | `military` | 8 |
 | `landfill` | 4 |
@@ -53,10 +53,10 @@ Ces valeurs existent dans le pbf mais n'ont pas de sous-type dans `layers.landus
 
 | landuse | features | couche |
 | :--- | ---: | :--- |
-| `grass` | 9784 | green (green.json) |
-| `forest` | 881 | green (green.json, via natural=wood + landuse=forest) |
+| `grass` | 9818 | green (green.json) |
+| `forest` | 883 | green (green.json, via natural=wood + landuse=forest) |
 | `flowerbed` | 589 | green (green.json) |
-| `meadow` | 502 | green (green.json) |
+| `meadow` | 506 | green (green.json) |
 | `basin` | 2 | water (water.json) |
 
 ## · Sans donnée dans le pbf Bxl
